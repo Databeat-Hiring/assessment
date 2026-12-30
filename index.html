@@ -3,52 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Online Assessment</title>
+<title>DataBeat Assessment</title>
 <style>
-  body{font:16px/1.5 system-ui,sans-serif;background:#f5f6f8;color:#1c2330;margin:0}
-  main{max-width:720px;margin:0 auto;padding:24px 16px 160px}
-  .card{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:20px;margin-bottom:16px}
-  input[type=text],input[type=email]{width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;border:1px solid #bbc;border-radius:6px;font:inherit}
-  button{background:#1f5fd1;color:#fff;border:0;border-radius:6px;padding:11px 22px;font:inherit;cursor:pointer}
-  button:disabled{opacity:.5}
-  label.opt{display:block;padding:8px;border:1px solid #dfe3ea;border-radius:6px;margin-top:8px;cursor:pointer}
-  #test{user-select:none;-webkit-user-select:none}
-  #bar{position:sticky;top:0;background:#1c2330;color:#fff;padding:10px 16px;display:flex;justify-content:space-between}
-  video{position:fixed;right:12px;bottom:12px;width:160px;border-radius:8px;background:#000}
-  #block{position:fixed;inset:0;background:#1c2330f5;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:9}
+  *{box-sizing:border-box}
+  body{font:16px/1.5 system-ui,sans-serif;background:#eef1f7;color:#1c2330;margin:0}
+  header{background:linear-gradient(120deg,#14233f,#1f5fd1);color:#fff;padding:36px 16px 64px;text-align:center}
+  header h1{margin:0;font-size:30px}
+  main{max-width:860px;margin:0 auto;padding:0 16px 180px}
+  #login{margin-top:-40px}
+  .card{background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:22px;margin-bottom:16px;box-shadow:0 2px 10px #14233f12}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+  h2{font-size:18px;margin:0 0 12px}
+  input:not([type=radio]):not([type=checkbox]),select{width:100%;padding:11px;margin-bottom:10px;border:1px solid #c3c9d6;border-radius:8px;font:inherit;background:#fff}
+  button{background:#1f5fd1;color:#fff;border:0;border-radius:8px;padding:12px 22px;font:inherit;cursor:pointer}
+  button.alt{background:#fff;color:#1f5fd1;border:1px solid #1f5fd1}
+  button:disabled{opacity:.45;cursor:default}
+  #preview{width:100%;aspect-ratio:4/3;background:#14233f;border-radius:8px}
+  .check{margin:6px 0}
+  .check.ok::before{content:"\2714  ";color:#127a3a}
+  .check.no::before{content:"\25CB  ";color:#8a93a6}
+  label.opt{display:block;padding:10px;border:1px solid #dfe3ea;border-radius:8px;margin-top:8px;cursor:pointer}
+  #test{user-select:none;-webkit-user-select:none;margin-top:16px}
+  #bar{position:sticky;top:0;z-index:5;background:#14233f;color:#fff;padding:10px 16px;display:flex;justify-content:space-between}
+  #cam{position:fixed;right:12px;bottom:12px;width:170px;border-radius:8px;background:#000;z-index:11}
+  #block{position:fixed;inset:0;background:#14233ffa;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:10}
+  #mark{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden;opacity:.07;font-size:18px;line-height:5;word-spacing:40px;transform:rotate(-20deg) scale(1.5)}
   .hidden{display:none!important}
-  #msg{color:#b00020}
+  #msg{color:#b00020;min-height:24px}
   @media print{body{display:none}}
 </style>
 </head>
 <body>
 <div id="bar" class="hidden"><span id="who"></span><span id="status"></span><strong id="clock"></strong></div>
+<header id="hero"><h1>DataBeat Assessment</h1><p>Welcome. Fill in your details, check your camera, and start when announced.</p></header>
 <main>
-  <section id="login" class="card">
-    <h2>Online Assessment</h2>
-    <ul>
-      <li>Use a laptop or desktop with a webcam, in Chrome or Edge.</li>
-      <li>The test runs in full screen. Copy and paste are disabled.</li>
-      <li>Switching tabs, leaving full screen or turning off the camera is recorded. Repeating it submits your test.</li>
-    </ul>
-    <input id="email" type="email" placeholder="Your registered email">
-    <input id="code" type="text" placeholder="Code from your invite email">
-    <label><input id="consent" type="checkbox"> I agree to webcam photos and activity logging for this hiring assessment.</label>
-    <p><button id="go">Start test</button></p>
-    <p id="msg"></p>
+  <section id="login">
+    <div class="card grid">
+      <div>
+        <h2>1. Your details</h2>
+        <input id="name" placeholder="Full name" maxlength="100">
+        <input id="email" type="email" placeholder="Registered email">
+        <input id="code" placeholder="Code from your invite">
+        <input id="phone" type="tel" placeholder="Mobile number" maxlength="15">
+        <input id="organisation" placeholder="Current company or college" maxlength="100">
+        <select id="experience"><option value="">Experience</option><option>Fresher</option><option>Less than 2 years</option><option>2 to 5 years</option><option>More than 5 years</option></select>
+      </div>
+      <div>
+        <h2>2. Camera check</h2>
+        <video id="preview" autoplay muted playsinline></video>
+        <p><button id="camBtn" class="alt" type="button">Turn on camera</button></p>
+        <div id="cCam" class="check no">Camera is on</div>
+        <div id="cFace" class="check no">One face is visible</div>
+        <div id="cPhone" class="check no">No phone in view</div>
+        <div id="cAi"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3. Rules</h2>
+      <ul>
+        <li>Put your mobile phone away. A phone seen on camera hides the questions and counts as a warning.</li>
+        <li>Stay alone in front of the camera, in full screen, on this tab.</li>
+        <li>Copy and paste are disabled. Your name is printed across the questions.</li>
+        <li>Your activity produces an integrity score. Repeated warnings submit your test.</li>
+      </ul>
+      <label><input id="consent" type="checkbox"> I agree to webcam photos, automatic camera checks and activity logging for this hiring assessment.</label>
+      <p><button id="go" disabled>Start test</button></p>
+      <p id="msg"></p>
+    </div>
   </section>
   <form id="test" class="hidden"></form>
 </main>
+<div id="mark" class="hidden"></div>
 <video id="cam" class="hidden" autoplay muted playsinline></video>
-<div id="block" class="hidden"><h2 id="blockTitle"></h2><p id="blockText"></p><button id="resume">Return to test</button></div>
+<div id="block" class="hidden"><h2 id="blockTitle"></h2><p id="blockText"></p><button id="resume" type="button">Return to test</button></div>
 
 <script>
-// Paste your Apps Script web app URL (ends in /exec) here
 const API_URL = 'https://script.google.com/macros/s/AKfycbyqA5CMWddRAbMy2Id1cZYOPJZC6tt5Ll6JCyXOE8yToFJSupP-Y7PmIB2GOHla9iAp4w/exec';
+const AI = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+const MODELS = 'https://storage.googleapis.com/mediapipe-models/';
+const STRIKES = ['tab_switches', 'fullscreen_exits', 'camera_lost', 'phone_seen'];
 
 const $ = id => document.getElementById(id);
 let S = null, answers = {}, counts = {}, endAt = 0, running = false, stream = null, lastFlag = 0, timers = [];
-
+let ai = null, aiState = 'loading', seen = { phone: 0, none: 0, many: 0 }, hold = '', warned = false, pending = null, saving = false;
 const wait = ms => new Promise(res => setTimeout(res, ms));
 
 // text/plain avoids a CORS preflight, which Apps Script cannot answer
@@ -57,8 +94,7 @@ async function api(body, tries = 8) {
     try {
       const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
       const out = await r.json();
-      if (!out.retry) return out;
-      if (i >= tries) return out;
+      if (!out.retry || i >= tries) return out;
     } catch (e) {
       if (i >= tries) return { ok: false, error: 'Network problem. Check your connection and try again.' };
     }
@@ -67,35 +103,86 @@ async function api(body, tries = 8) {
   }
 }
 
-$('go').onclick = async () => {
-  $('msg').textContent = '';
-  if (!$('consent').checked) return $('msg').textContent = 'Please tick the consent box.';
-  $('go').disabled = true;
+// Phone and face detection runs on the candidate's own computer
+async function loadAi() {
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false });
+    const m = await import(AI + '/vision_bundle.mjs');
+    const files = await m.FilesetResolver.forVisionTasks(AI + '/wasm');
+    ai = {
+      objects: await m.ObjectDetector.createFromOptions(files, { runningMode: 'VIDEO', scoreThreshold: 0.35, categoryAllowlist: ['cell phone'],
+        baseOptions: { modelAssetPath: MODELS + 'object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite' } }),
+      faces: await m.FaceDetector.createFromOptions(files, { runningMode: 'VIDEO',
+        baseOptions: { modelAssetPath: MODELS + 'face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite' } })
+    };
+    aiState = 'ON';
   } catch (e) {
-    $('go').disabled = false;
-    return $('msg').textContent = 'Camera access is required. Allow it in your browser and try again.';
+    console.error(e);
+    aiState = 'OFF';
   }
+  showChecks();
+}
+
+function look(video) {
+  if (!ai || !video.videoWidth) return null;
+  const t = performance.now();
+  return {
+    phone: ai.objects.detectForVideo(video, t).detections.length > 0,
+    // Ignore small faces far in the background
+    faces: ai.faces.detectForVideo(video, t).detections.filter(d => d.boundingBox.width > video.videoWidth * 0.13).length
+  };
+}
+
+let last = null;
+function mark(id, ok) { $(id).className = 'check ' + (ok ? 'ok' : 'no'); }
+function showChecks() {
+  const camOn = !!stream && stream.getVideoTracks()[0].readyState === 'live';
+  mark('cCam', camOn);
+  mark('cFace', aiState === 'ON' ? last && last.faces === 1 : camOn && aiState === 'OFF');
+  mark('cPhone', aiState === 'ON' ? last && !last.phone : camOn && aiState === 'OFF');
+  $('cAi').textContent = aiState === 'loading' ? 'Loading automatic checks, please wait…'
+    : aiState === 'OFF' ? 'Automatic checks could not load. Tell your invigilator. You can still start.' : '';
+  const ready = camOn && (aiState === 'OFF' || (aiState === 'ON' && last && last.faces === 1 && !last.phone));
+  if (!running) $('go').disabled = !ready || starting;
+}
+
+let starting = false;
+$('camBtn').onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+    $('preview').srcObject = stream;
+    $('camBtn').classList.add('hidden');
+    $('msg').textContent = '';
+  } catch (e) {
+    $('msg').textContent = 'Camera access is required. Allow it in your browser and try again.';
+  }
+  showChecks();
+};
+
+$('go').onclick = async () => {
+  const details = {};
+  ['name', 'phone', 'organisation', 'experience'].forEach(k => details[k] = $(k).value.trim());
+  if (Object.values(details).some(v => !v) || !$('email').value || !$('code').value) return $('msg').textContent = 'Please fill in all your details.';
+  if (!/^\+?[0-9 ]{10,15}$/.test(details.phone)) return $('msg').textContent = 'Please enter a valid mobile number.';
+  if (!$('consent').checked) return $('msg').textContent = 'Please tick the consent box.';
+  starting = true;
+  $('go').disabled = true;
   document.documentElement.requestFullscreen?.().catch(() => {});
   $('msg').textContent = 'Starting your test. This can take up to a minute, so please do not refresh.';
-  const res = await api({ action: 'start', email: $('email').value, code: $('code').value });
-  if (!res.ok) {
-    stream.getTracks().forEach(t => t.stop());
-    $('go').disabled = false;
-    return $('msg').textContent = res.error;
-  }
+  const res = await api({ action: 'start', email: $('email').value, code: $('code').value, details });
+  starting = false;
+  if (!res.ok) { $('msg').textContent = res.error; return showChecks(); }
   begin(res);
 };
 
 function begin(res) {
   S = res; answers = res.answers; counts = res.counts; running = true;
   endAt = Date.now() + res.secondsLeft * 1000;
-  $('login').classList.add('hidden');
-  ['bar', 'test', 'cam'].forEach(id => $(id).classList.remove('hidden'));
+  ['login', 'hero'].forEach(id => $(id).classList.add('hidden'));
+  ['bar', 'test', 'cam', 'mark'].forEach(id => $(id).classList.remove('hidden'));
   $('who').textContent = res.name;
+  $('mark').textContent = ($('email').value + ' ' + res.name + '  ').repeat(150);
   $('cam').srcObject = stream;
-  stream.getVideoTracks()[0].onended = () => flag('camera_lost', 'Your camera stopped. Reload the page to reconnect it.');
+  stream.getVideoTracks()[0].onended = () => flag('camera_lost', 'CAMERA', 'Your camera stopped. Reload the page to reconnect it.');
   render();
   timers = [setInterval(tick, 1000)];
   // Spread the saves out so candidates who started together do not stay in step
@@ -149,41 +236,86 @@ function snapshot() {
   const c = document.createElement('canvas');
   c.width = 320; c.height = 240;
   c.getContext('2d').drawImage(v, 0, 0, 320, 240);
-  return c.toDataURL('image/jpeg', 0.5);
+  return c.toDataURL('image/jpeg', 0.6);
 }
 
-let saving = false;
-async function beat() {
-  if (!running || saving) return;
+// evidence = { label, image } for a photo taken at the moment of a warning
+async function beat(evidence) {
+  if (!running) return;
+  if (saving) { if (evidence) pending = evidence; return; }
   saving = true;
-  const r = await api({ action: 'beat', token: S.token, answers, counts, image: snapshot() }, 3);
+  const shot = evidence || { label: '', image: snapshot() };
+  const r = await api({ action: 'beat', token: S.token, answers, counts, ai: aiState === 'ON' ? 'ON' : 'OFF', image: shot.image, label: shot.label }, 3);
   saving = false;
   $('status').textContent = r.ok ? 'Saved' : 'Connection problem';
-  if (r.done) end('Your test has been closed.');
+  if (r.done) return end('Your test has been closed.');
+  if (pending) { const p = pending; pending = null; beat(p); }
 }
 
-function total() { return Object.values(counts).reduce((a, b) => a + b, 0); }
+const strikes = () => STRIKES.reduce((n, k) => n + (counts[k] || 0), 0);
 
-function flag(type, text) {
+function overlay(title, text, button) {
+  $('blockTitle').textContent = title;
+  $('blockText').textContent = text;
+  $('resume').classList.toggle('hidden', !button);
+  $('block').classList.remove('hidden');
+}
+
+function record(type, label) {
+  counts[type] = (counts[type] || 0) + 1;
+  beat({ label, image: snapshot() });
+}
+
+function flag(type, label, text) {
   // One action can fire several events, so count it once
   if (!running || Date.now() - lastFlag < 1500) return;
   lastFlag = Date.now();
-  counts[type]++;
-  if (total() >= S.maxViolations) return finish('violations');
-  $('blockTitle').textContent = 'Warning ' + total() + ' of ' + S.maxViolations;
-  $('blockText').textContent = text;
-  $('block').classList.remove('hidden');
-  beat();
+  record(type, label);
+  if (strikes() >= S.maxViolations) return finish('violations');
+  warned = true;
+  overlay('Warning ' + strikes() + ' of ' + S.maxViolations, text, true);
 }
 
 $('resume').onclick = () => {
   document.documentElement.requestFullscreen?.().catch(() => {});
+  warned = false;
   $('block').classList.add('hidden');
 };
 
-document.addEventListener('visibilitychange', () => { if (document.hidden) flag('tab_switches', 'You left the test tab. This has been recorded.'); });
-window.addEventListener('blur', () => flag('tab_switches', 'You left the test window. This has been recorded.'));
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) flag('fullscreen_exits', 'You left full screen. This has been recorded.'); });
+// Hides the questions for as long as the problem is in view
+function watch() {
+  const video = running ? $('cam') : $('preview');
+  let now = null;
+  try { now = look(video); } catch (e) { console.error(e); }
+  if (!now) return;
+  last = now;
+  if (!running) return showChecks();
+  seen.phone = now.phone ? seen.phone + 1 : 0;
+  seen.none = now.faces === 0 ? seen.none + 1 : 0;
+  seen.many = now.faces > 1 ? seen.many + 1 : 0;
+  const problem = seen.phone >= 2 ? 'phone' : seen.many >= 3 ? 'many' : seen.none >= 5 ? 'none' : '';
+  if (problem && problem !== hold) {
+    hold = problem;
+    if (problem === 'phone') record('phone_seen', 'PHONE');
+    if (problem === 'many') record('multiple_faces', 'FACES');
+    if (problem === 'none') record('no_face', 'NOFACE');
+    if (strikes() >= S.maxViolations) return finish('violations');
+  }
+  if (problem) {
+    const text = { phone: 'A phone is visible. Put it away to continue. This has been recorded.',
+      many: 'More than one person is visible. This has been recorded.',
+      none: 'Your face is not visible. Sit facing the camera.' }[problem];
+    overlay('Questions hidden', text, false);
+  } else if (hold && !now.phone && now.faces === 1) {
+    hold = '';
+    if (!warned) $('block').classList.add('hidden');
+    else overlay('Warning ' + strikes() + ' of ' + S.maxViolations, 'Click to continue your test.', true);
+  }
+}
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) flag('tab_switches', 'TAB', 'You left the test tab. This has been recorded.'); });
+window.addEventListener('blur', () => flag('tab_switches', 'TAB', 'You left the test window. This has been recorded.'));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) flag('fullscreen_exits', 'FULLSCREEN', 'You left full screen. This has been recorded.'); });
 ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'drop'].forEach(ev => document.addEventListener(ev, e => {
   if (!running) return;
   e.preventDefault();
@@ -197,30 +329,27 @@ window.addEventListener('beforeunload', e => { if (running) e.preventDefault(); 
 async function finish(reason) {
   if (!running) return;
   running = false;
-  $('blockTitle').textContent = 'Submitting…';
-  $('blockText').textContent = 'Please keep this page open.';
-  $('resume').classList.add('hidden');
-  $('block').classList.remove('hidden');
+  overlay('Submitting…', 'Please keep this page open.', false);
   if (reason === 'time') await wait(Math.random() * 30000); // everyone's timer ends together
-  const r = await api({ action: 'submit', token: S.token, answers, counts, reason }, 12);
-  if (r.ok) return end(reason === 'violations' ? 'Submitted automatically after repeated violations.' : 'Your answers have been submitted.');
-  $('blockTitle').textContent = 'Not submitted yet';
-  $('blockText').textContent = r.error;
+  const r = await api({ action: 'submit', token: S.token, answers, counts, ai: aiState === 'ON' ? 'ON' : 'OFF', reason }, 12);
+  if (r.ok) return end(reason === 'violations' ? 'Submitted automatically after repeated warnings.' : 'Your answers have been submitted.');
+  overlay('Not submitted yet', r.error, true);
   $('resume').textContent = 'Retry';
-  $('resume').classList.remove('hidden');
   $('resume').onclick = () => { running = true; finish(reason); };
 }
 
 function end(text) {
   running = false;
   timers.forEach(clearInterval);
+  clearInterval(watcher);
   stream.getTracks().forEach(t => t.stop());
-  ['bar', 'test', 'cam', 'resume'].forEach(id => $(id).classList.add('hidden'));
-  $('block').classList.remove('hidden');
-  $('blockTitle').textContent = 'Thank you';
-  $('blockText').textContent = text + ' You can close this page.';
+  ['bar', 'test', 'cam', 'mark'].forEach(id => $(id).classList.add('hidden'));
+  overlay('Thank you', text + ' You can close this page.', false);
   if (document.fullscreenElement) document.exitFullscreen();
 }
+
+const watcher = setInterval(watch, 700);
+loadAi();
 </script>
 </body>
 </html>
