@@ -49,16 +49,21 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyqA5CMWddRAbMy2Id1cZYO
 const $ = id => document.getElementById(id);
 let S = null, answers = {}, counts = {}, endAt = 0, running = false, stream = null, lastFlag = 0, timers = [];
 
+const wait = ms => new Promise(res => setTimeout(res, ms));
+
 // text/plain avoids a CORS preflight, which Apps Script cannot answer
-async function api(body, tries = 3) {
+async function api(body, tries = 8) {
   for (let i = 1; ; i++) {
     try {
       const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-      return await r.json();
+      const out = await r.json();
+      if (!out.retry) return out;
+      if (i >= tries) return out;
     } catch (e) {
       if (i >= tries) return { ok: false, error: 'Network problem. Check your connection and try again.' };
-      await new Promise(res => setTimeout(res, 2000 * i + Math.random() * 2000));
     }
+    // Random back-off so that many candidates do not retry at the same moment
+    await wait(Math.min(1000 * i, 5000) + Math.random() * 4000);
   }
 }
 
@@ -73,6 +78,7 @@ $('go').onclick = async () => {
     return $('msg').textContent = 'Camera access is required. Allow it in your browser and try again.';
   }
   document.documentElement.requestFullscreen?.().catch(() => {});
+  $('msg').textContent = 'Starting your test. This can take up to a minute, so please do not refresh.';
   const res = await api({ action: 'start', email: $('email').value, code: $('code').value });
   if (!res.ok) {
     stream.getTracks().forEach(t => t.stop());
@@ -91,8 +97,10 @@ function begin(res) {
   $('cam').srcObject = stream;
   stream.getVideoTracks()[0].onended = () => flag('camera_lost', 'Your camera stopped. Reload the page to reconnect it.');
   render();
-  timers = [setInterval(tick, 1000), setInterval(beat, res.snapshotSeconds * 1000)];
-  setTimeout(beat, 3000);
+  timers = [setInterval(tick, 1000)];
+  // Spread the saves out so candidates who started together do not stay in step
+  const loop = async () => { await beat(); if (running) timers.push(setTimeout(loop, res.snapshotSeconds * (800 + Math.random() * 400))); };
+  timers.push(setTimeout(loop, 3000 + Math.random() * 20000));
   tick();
 }
 
@@ -144,9 +152,12 @@ function snapshot() {
   return c.toDataURL('image/jpeg', 0.5);
 }
 
+let saving = false;
 async function beat() {
-  if (!running) return;
-  const r = await api({ action: 'beat', token: S.token, answers, counts, image: snapshot() }, 1);
+  if (!running || saving) return;
+  saving = true;
+  const r = await api({ action: 'beat', token: S.token, answers, counts, image: snapshot() }, 3);
+  saving = false;
   $('status').textContent = r.ok ? 'Saved' : 'Connection problem';
   if (r.done) end('Your test has been closed.');
 }
@@ -190,7 +201,8 @@ async function finish(reason) {
   $('blockText').textContent = 'Please keep this page open.';
   $('resume').classList.add('hidden');
   $('block').classList.remove('hidden');
-  const r = await api({ action: 'submit', token: S.token, answers, counts, reason }, 5);
+  if (reason === 'time') await wait(Math.random() * 30000); // everyone's timer ends together
+  const r = await api({ action: 'submit', token: S.token, answers, counts, reason }, 12);
   if (r.ok) return end(reason === 'violations' ? 'Submitted automatically after repeated violations.' : 'Your answers have been submitted.');
   $('blockTitle').textContent = 'Not submitted yet';
   $('blockText').textContent = r.error;

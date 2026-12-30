@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Load test</title>
+<body style="font:16px system-ui;max-width:600px;margin:40px auto">
+<h2>Load test: 200 candidates</h2>
+<input id="key" placeholder="Load test key"> <button id="go">Run</button>
+<pre id="log"></pre>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbyqA5CMWddRAbMy2Id1cZYOPJZC6tt5Ll6JCyXOE8yToFJSupP-Y7PmIB2GOHla9iAp4w/exec';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let retries=0;
+async function api(body){
+  for(let i=1;i<=8;i++){
+    try{
+      const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+      const o=await r.json(); if(!o.retry) return o;
+    }catch(e){}
+    retries++; await wait(Math.min(1000*i,5000)+Math.random()*4000);
+  }
+  return {ok:false,error:'gave up after 8 tries'};
+}
+function photo(){
+  const c=document.createElement('canvas'); c.width=320; c.height=240; const x=c.getContext('2d');
+  for(let i=0;i<600;i++){x.fillStyle='hsl('+Math.random()*360+',50%,50%)';x.fillRect(Math.random()*320,Math.random()*240,20,20);}
+  return c.toDataURL('image/jpeg',0.5);
+}
+const done={start:0,save:0,submit:0},errors={};
+function show(t){document.getElementById('log').textContent='Started: '+done.start+'/200\nSaved with photo: '+done.save+'/200\nSubmitted: '+done.submit+'/200\nRetries: '+retries+'\nErrors: '+JSON.stringify(errors)+'\n'+(t||'');}
+async function step(name,body){
+  const r=await api(body);
+  if(r.ok) done[name]++; else errors[name+': '+r.error]=(errors[name+': '+r.error]||0)+1;
+  show(); return r;
+}
+document.getElementById('go').onclick=async e=>{
+  e.target.disabled=true;
+  const code=document.getElementById('key').value.trim(), image=photo(), t=Date.now();
+  show('Running...');
+  await Promise.all(Array.from({length:200},async(_,i)=>{
+    const s=await step('start',{action:'start',email:'loadtest'+(i+1)+'@example.com',code});
+    if(!s.ok) return;
+    await step('save',{action:'beat',token:s.token,answers:{},counts:{},image});
+    await step('submit',{action:'submit',token:s.token,answers:{},counts:{}});
+  }));
+  show('FINISHED in '+Math.round((Date.now()-t)/1000)+' seconds');
+};
+</script></body>
