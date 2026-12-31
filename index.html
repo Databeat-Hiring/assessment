@@ -33,6 +33,8 @@
   pre{background:#f3f5fa;padding:10px;border-radius:8px;overflow:auto;white-space:pre-wrap;font-size:13px}
   textarea{width:100%;min-height:190px;padding:12px;border:1px solid #c3c9d6;border-radius:8px;font:14px/1.5 Consolas,monospace;background:#14233f;color:#eef1f7;user-select:text;-webkit-user-select:text;margin-bottom:8px}
   @media print{body{display:none}}
+.sections{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+h2.section{font-size:18px;margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid #2563eb;scroll-margin-top:80px}
 </style>
 </head>
 <body>
@@ -204,9 +206,10 @@ function el(tag, text, cls) {
 function render() {
   const f = $('test');
   f.textContent = '';
-  S.questions.forEach((q, i) => {
+  let n = 0;
+  const question = q => {
     const card = el('div', '', 'card');
-    card.append(el('strong', (i + 1) + '. ' + q.text));
+    card.append(el('strong', ++n + '. ' + q.text));
     q.options.forEach(o => {
       const lab = el('label', '', 'opt'), r = el('input');
       r.type = 'radio'; r.name = q.id; r.checked = answers[q.id] === o.k;
@@ -215,8 +218,21 @@ function render() {
       card.append(lab);
     });
     f.append(card);
+  };
+  const sections = S.sections || [], nav = el('div', '', 'sections');
+  if (sections.length > 1) f.append(nav);
+  sections.forEach((name, i) => {
+    const qs = S.questions.filter(q => q.section === name), code = (S.coding || []).filter(p => p.section === name);
+    const title = 'Section ' + (i + 1) + ': ' + name, head = el('h2', title, 'section');
+    const jump = el('button', name);
+    jump.type = 'button';
+    jump.onclick = () => head.scrollIntoView({ behavior: 'smooth' });
+    nav.append(jump);
+    f.append(head);
+    qs.forEach(question);
+    code.forEach(p => f.append(problem(p)));
   });
-  (S.coding || []).forEach(p => f.append(problem(p)));
+  if (!sections.length) { S.questions.forEach(question); (S.coding || []).forEach(p => f.append(problem(p))); }
   const b = el('button', 'Submit test');
   b.type = 'button';
   b.onclick = () => {
